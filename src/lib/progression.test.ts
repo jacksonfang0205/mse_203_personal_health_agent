@@ -42,7 +42,15 @@ describe("suggestTarget", () => {
     const t = suggestTarget(goblet, [], "lb");
     expect(t.kind).toBe("first");
     expect(t.weight).toBeNull();
-    expect(t.reason).toMatch(/2 reps left/);
+    expect(t.reason).toMatch(/2 reps in the tank/);
+    expect(t.reason).toMatch(/optional/);
+  });
+
+  it("progresses reps, never weight, when a loaded movement was logged without weight", () => {
+    const t = suggestTarget(goblet, [session("2026-11-18", sets([12, null], [12, null], [12, null]))], "lb");
+    expect(t.kind).toBe("add_reps");
+    expect(t.weight).toBeNull();
+    expect(formatTarget(t)).toBe("3 × 14");
   });
 
   it("adds weight once every set reaches the top of the range (lower body ≈5%, at least one step)", () => {

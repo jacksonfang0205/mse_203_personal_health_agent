@@ -7,7 +7,7 @@ import { pivot, setCount } from "@/lib/store";
 import { Check } from "../icons";
 import { cx } from "../ui";
 import { ExerciseVisual } from "./ExerciseVisual";
-import { SetLogger, targetFor } from "./SetLogger";
+import { entryFor, MovementLogger, sameSets, targetFor } from "./MovementLogger";
 
 export function prescription(we: WorkoutExercise): string {
   if (we.minutes) return `${we.minutes} min`;
@@ -24,7 +24,7 @@ export function setsDone(w: Workout, ticks: Record<string, number[]>): number[] 
   });
 }
 
-/** One movement of today's workout: photo, prescription, one check for the whole movement, and a logger per set. */
+/** One movement of today's workout: photo, prescription, one check for the whole movement, and one logger for the movement. */
 export function MovementCard(props: {
   we: WorkoutExercise;
   index: number;
@@ -42,18 +42,16 @@ export function MovementCard(props: {
   const complete = props.done >= total;
 
   const toggle = () => {
-    if (!complete && isLoggable(props.we)) {
-      // Checking the movement means "did it as planned": sets left empty log today's target.
+    if (!complete && isLoggable(props.we) && !entryFor(props.lifts, props.workoutId, props.index, props.we.exerciseId)) {
+      // Checking the movement with nothing typed means "did it as planned": log today's target.
       const { target } = targetFor(props.we, props.lifts, props.date, props.unit);
-      const entry = props.lifts.find(
-        (l) => l.workoutId === props.workoutId && l.exerciseIndex === props.index && l.exerciseId === props.we.exerciseId,
-      );
-      const weight = usesWeight(ex) ? target.weight : null;
-      for (let k = 0; k < total; k++) {
-        if (!entry?.sets[k]) {
-          pivot.logSet({ workoutId: props.workoutId, exerciseIndex: props.index, exerciseId: props.we.exerciseId, date: props.date, setIndex: k, set: { reps: target.reps, weight } });
-        }
-      }
+      pivot.logMovement({
+        workoutId: props.workoutId,
+        exerciseIndex: props.index,
+        exerciseId: props.we.exerciseId,
+        date: props.date,
+        sets: sameSets(total, { reps: target.reps, weight: usesWeight(ex) ? target.weight : null }),
+      });
     }
     props.onSetDone(complete ? 0 : total);
   };
@@ -99,7 +97,7 @@ export function MovementCard(props: {
         </div>
         {ex && <p className="text-sm text-ink-soft">{ex.cue}</p>}
         {isLoggable(props.we) && (
-          <SetLogger
+          <MovementLogger
             workoutId={props.workoutId}
             date={props.date}
             index={props.index}

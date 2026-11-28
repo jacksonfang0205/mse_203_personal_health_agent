@@ -179,7 +179,7 @@ export function suggestTarget(we: WorkoutExercise, history: Session[], unit: Wei
       reason: timed
         ? `First time logging this. Hold for ${lo} s each set and log how long you lasted.`
         : usesWeight(ex)
-          ? `First time logging this. Pick a weight you could lift for ${rangeText} reps with about 2 reps left in the tank, then log it.`
+          ? `First time logging this. Do ${rangeText} reps with a weight that leaves about 2 reps in the tank. Adding the weight is optional.`
           : `First time logging this. Do ${rangeText} reps each set and log what you got.`,
     };
   }
