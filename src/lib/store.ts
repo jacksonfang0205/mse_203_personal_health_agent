@@ -190,27 +190,20 @@ export const pivot = {
     });
   },
   /**
-   * Save what the user lifted for one set of one movement (null clears it).
-   * The lift log outlives the weekly plan so later sessions can build on it.
+   * Log one movement of a session: the same reps (and optional weight) for
+   * each of its sets. An empty list clears the movement's log.
    */
-  logSet(args: { workoutId: string; exerciseIndex: number; exerciseId: string; date: IsoDate; setIndex: number; set: LoggedSet | null }) {
+  logMovement(args: { workoutId: string; exerciseIndex: number; exerciseId: string; date: IsoDate; sets: LoggedSet[] }) {
     update((s) => {
-      const match = (l: AppState["lifts"][number]) => l.workoutId === args.workoutId && l.exerciseIndex === args.exerciseIndex;
-      const prev = s.lifts.find(match);
-      // A swapped movement starts a fresh entry rather than inheriting the old one's sets.
-      const sets = prev && prev.exerciseId === args.exerciseId ? [...prev.sets] : [];
-      while (sets.length <= args.setIndex) sets.push(null);
-      sets[args.setIndex] = args.set;
-      while (sets.length && sets[sets.length - 1] === null) sets.pop();
-      const rest = s.lifts.filter((l) => !match(l));
-      if (!sets.length) return { ...s, lifts: rest };
+      const rest = s.lifts.filter((l) => !(l.workoutId === args.workoutId && l.exerciseIndex === args.exerciseIndex));
+      if (!args.sets.length) return { ...s, lifts: rest };
       const entry = {
         workoutId: args.workoutId,
         exerciseIndex: args.exerciseIndex,
         exerciseId: args.exerciseId,
         date: args.date,
         unit: s.weightUnit,
-        sets,
+        sets: args.sets.slice(0, 12),
         at: new Date().toISOString(),
       };
       return { ...s, lifts: [entry, ...rest].slice(0, 1000) };

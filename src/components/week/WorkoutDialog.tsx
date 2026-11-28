@@ -11,7 +11,7 @@ import { dayLong, formatRange, monthDay } from "@/lib/time";
 import { CategoryIcon, Check, SkipIcon } from "../icons";
 import { Button, MockBadge, cx } from "../ui";
 import { MovementEditor, toEditItems, type EditItem } from "./MovementEditor";
-import { targetFor } from "./SetLogger";
+import { targetFor } from "./MovementLogger";
 import { StatusPill } from "./WorkoutCard";
 
 function prescription(we: WorkoutExercise): string {
